@@ -5,6 +5,15 @@
   "description": "Is this US carrier's authority active, insurance on file, a suspension or an MCS-150 update due?",
   "version": "0.3.4",
   "websiteUrl": "https://authority.amacunia.fr/",
+  "icons": [
+    {
+      "src": "https://authority.amacunia.fr/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "256x256"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/Amacunia/operating-authority-sentinel-mcp",
     "source": "github"
