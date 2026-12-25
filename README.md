@@ -18,14 +18,85 @@ The carrier-compliance endpoint returns, for the same numbers, that whole author
 
 It returns the dates the FMCSA publishes. It never computes a revocation date or a coverage gap, never gives a grade, a ranking or a verdict, and returns no personal data (no name, address or phone number; insurance policy numbers are used to match records and never returned).
 
-- MCP (streamable HTTP): `https://authority.amacunia.fr/mcp`, tools `authority_lookup` (paid, 0.01 USDC per call via x402 on Base), `carrier_compliance_lookup` (paid, 0.012 USDC per call), `authority_example` and `carrier_compliance_example` (free).
-- HTTP: `GET https://authority.amacunia.fr/v1/authority?usdot=3327` (x402, 0.01 USDC; free trial: 3 calls per day).
-- HTTP: `GET https://authority.amacunia.fr/v1/carrier-compliance?usdot=3327` (x402, 0.012 USDC; no free trial).
-- Free sample: `https://authority.amacunia.fr/v1/exemple`.
-- Machine-readable: `/llms.txt`, `/.well-known/x402`, `/terms`.
-- Paying client example: [`examples/pay_mcp.py`](examples/pay_mcp.py).
+<!-- genere:debut -->
+## At a glance
 
-No account, no API key.
+- **MCP endpoint (streamable HTTP):** `https://authority.amacunia.fr/mcp`
+- Service version: 0.3.4
+- **Official MCP Registry:** `fr.amacunia/usdot-carrier-operating-authority-insurance`
+- **Free sample:** https://authority.amacunia.fr/v1/exemple
+- **Docs for agents:** https://authority.amacunia.fr/llms.txt and https://authority.amacunia.fr/openapi.json
+- Paid with the [x402](https://x402.org) protocol, USDC on Base. No account, no API key, no subscription.
+
+## Tools
+
+2 paid tools, 2 free tools.
+
+| Tool | Price | What it does |
+|---|---|---|
+| `authority_example` | free | Free sample: a real answer for one large motor carrier, same shape as authority_lookup. |
+| `carrier_compliance_example` | free | Free sample: a real answer for one large motor carrier, same shape as carrier_compliance_lookup. |
+| `authority_lookup` | 0.01 USDC (x402) | Use this when you need to check, before tendering a load or renewing a contract, whether a US motor carrier's operating authority is active and its insurance on file. |
+| `carrier_compliance_lookup` | 0.012 USDC (x402) | Use this when you need a one-call check of a US motor carrier before tendering a load. |
+
+## Inputs
+
+### `authority_lookup`
+
+| Argument | Required | Description |
+|---|---|---|
+| `usdot` | yes | 1 to 10 USDOT numbers, comma-separated |
+| `free_trial` | no | Set to true to ask for the free trial (3 calls per day per caller, shared with the web route, within a daily cap for the service). Without it, the tool asks for an x402 payment. |
+
+### `carrier_compliance_lookup`
+
+| Argument | Required | Description |
+|---|---|---|
+| `usdot` | yes | 1 to 10 USDOT numbers, comma-separated |
+
+## HTTP routes
+
+Every route is paid with x402 (HTTP 402, then retry with the payment).
+
+| Route | Price | What it returns |
+|---|---|---|
+| `GET /v1/authority` | 0.01 USDC | Use this when you need to check, before tendering a load or renewing a contract, whether a US motor carrier's operating… |
+| `GET /v1/carrier-compliance` | 0.012 USDC | Use this when you need a one-call check of a US motor carrier before tendering a load |
+
+Free trial: 3 calls per day per caller with `free_trial=1` on `GET /v1/authority`.
+
+## Connect
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http authority https://authority.amacunia.fr/mcp
+```
+
+**Claude Desktop / claude.ai:** Settings, Connectors, *Add custom connector*, URL `https://authority.amacunia.fr/mcp`.
+
+**Cursor** (`~/.cursor/mcp.json`)
+
+```json
+{ "mcpServers": { "authority": { "url": "https://authority.amacunia.fr/mcp" } } }
+```
+
+**VS Code** (`.vscode/mcp.json`)
+
+```json
+{ "servers": { "authority": { "type": "http", "url": "https://authority.amacunia.fr/mcp" } } }
+```
+
+## Paying with x402
+
+The paid tools follow the x402 MCP convention: the first call returns the payment requirements (scheme `exact`, network Base `eip155:8453`, asset USDC); the client signs a payment, puts it in the request `_meta` under `x402/payment`, and calls again. The payment is settled only if the tool succeeds.
+
+A minimal Python client is in [`examples/pay_mcp.py`](examples/pay_mcp.py):
+
+```bash
+PAYER_PRIVATE_KEY=... X402_NETWORK=eip155:8453 python examples/pay_mcp.py https://authority.amacunia.fr/mcp authority_lookup '{"usdot": "3327"}'
+```
+<!-- genere:fin -->
 
 ## Data
 

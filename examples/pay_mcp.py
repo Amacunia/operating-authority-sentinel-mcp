@@ -19,18 +19,18 @@ from x402.mechanisms.evm.exact import ExactEvmClientScheme
 from x402.mechanisms.evm.signers import EthAccountSigner
 
 
-async def main(url: str, tool: str, arguments: dict) -> None:
+async def main(url: str, outil: str, arguments: dict) -> None:
     c = x402Client()
     c.register(os.environ.get("X402_NETWORK", "eip155:84532"),
                ExactEvmClientScheme(EthAccountSigner(Account.from_key(os.environ["PAYER_PRIVATE_KEY"]))))
-    async with streamablehttp_client(url) as (read, write, _):
-        async with ClientSession(read, write) as session:
+    async with streamablehttp_client(url) as (lecture, ecriture, _):
+        async with ClientSession(lecture, ecriture) as session:
             s = x402MCPSession(session, c)
             await s.initialize()
-            print("tools:", [t.name for t in (await s.list_tools()).tools])
-            r = await s.call_tool(tool, arguments)
-            print("paid:", r.payment_made, "| error:", r.is_error)
-            print("settlement:", str(r.payment_response)[:300])
+            print("outils :", [t.name for t in (await s.list_tools()).tools])
+            r = await s.call_tool(outil, arguments)
+            print("payé :", r.payment_made, "| erreur :", r.is_error)
+            print("règlement :", str(r.payment_response)[:300])
             print((r.content[0].text if r.content else "")[:400])
 
 

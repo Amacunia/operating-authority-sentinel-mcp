@@ -3,7 +3,7 @@
   "name": "fr.amacunia/usdot-carrier-operating-authority-insurance",
   "title": "USDOT Operating Authority and Insurance Status Sentinel",
   "description": "Is this US carrier's authority active, insurance on file, a suspension or an MCS-150 update due?",
-  "version": "0.1.1",
+  "version": "0.3.4",
   "websiteUrl": "https://authority.amacunia.fr/",
   "repository": {
     "url": "https://github.com/Amacunia/operating-authority-sentinel-mcp",
